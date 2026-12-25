@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Agent Mastery — Học AI Agent từ Con số 0</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <!-- Supabase JS v2 UMD để chạy tốt trên GitHub Pages lẫn mở file trực tiếp -->
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="./js/config.js?v=2"></script>
+  <script defer src="./js/data/curriculum.js?v=2"></script>
+  <script defer src="./js/services/sync.js?v=2"></script>
+  <script defer src="./js/app.js?v=2"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" id="btn-home" role="button" tabindex="0">
+        <span class="brand-icon">⚡</span>
+        <div>
+          <div class="brand-title">AI Agent Mastery</div>
+          <div class="brand-sub">C# → Python • Coding & Workflow Automation</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Điều hướng chính">
+        <button class="nav-tab active" data-view="roadmap">Lộ trình</button>
+        <button class="nav-tab" data-view="lesson">Bài học</button>
+        <button class="nav-tab" data-view="architecture">Kiến trúc Sync</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="sync-pill" id="btn-open-sync" title="Cài đặt tài khoản & đồng bộ Supabase">
+          <span class="sync-dot" id="sync-dot"></span>
+          <span id="sync-label">Lưu cục bộ</span>
+        </button>
+        <button class="btn-icon hidden" id="btn-quick-sync" title="Đồng bộ ngay với Supabase">↻</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- VIEW 1: ROADMAP & DASHBOARD -->
+    <section id="view-roadmap" class="view active">
+      <div class="hero-card">
+        <div class="hero-info">
+          <span class="badge badge-accent">Lộ trình cá nhân hóa • 4 Tuần</span>
+          <h1 id="roadmap-title">Lộ trình Làm chủ AI Agent từ Con số 0</h1>
+          <p id="roadmap-subtitle" class="muted"></p>
+          <div class="hero-cta-row">
+            <button class="btn btn-primary" id="btn-resume-learning">Tiếp tục học</button>
+            <button class="btn btn-secondary" id="btn-open-sync-hero">Thiết lập đồng bộ đa thiết bị</button>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">Tiến độ tổng</div>
+            <div class="stat-value" id="stat-percent">0%</div>
+            <div class="progress-track"><div class="progress-fill" id="stat-bar"></div></div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Bài đã xong</div>
+            <div class="stat-value" id="stat-completed">0 / 0</div>
+            <div class="stat-sub">Gồm bài học & Checkpoint</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Điểm Quiz TB</div>
+            <div class="stat-value" id="stat-avg-score">—</div>
+            <div class="stat-sub" id="stat-quiz-count">Chưa làm quiz nào</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Đồng bộ Cloud</div>
+            <div class="stat-value stat-value-sm" id="stat-sync-state">Offline</div>
+            <div class="stat-sub" id="stat-sync-time">Chưa kết nối Supabase</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="roadmap-weeks" class="weeks-container"></div>
+    </section>
+
+    <!-- VIEW 2: LESSON VIEWER -->
+    <section id="view-lesson" class="view">
+      <div class="lesson-layout">
+        <aside class="lesson-sidebar" id="lesson-sidebar">
+          <div class="sidebar-header">
+            <span>Mục lục khóa học</span>
+            <button class="btn-mobile-toggle" id="btn-toggle-sidebar">Thu gọn</button>
+          </div>
+          <div id="sidebar-tree" class="sidebar-tree"></div>
+        </aside>
+
+        <article class="lesson-main" id="lesson-content"></article>
+      </div>
+    </section>
+
+    <!-- VIEW 3: SYNC & STORAGE ARCHITECTURE -->
+    <section id="view-architecture" class="view">
+      <div class="card">
+        <span class="badge badge-accent">Thiết kế Hệ thống Đồng bộ Đa thiết bị</span>
+        <h2>Cơ chế Lưu trữ & Đồng bộ Tiến độ (GitHub Pages + Supabase)</h2>
+        <p class="muted">
+          Vì trang web chạy tĩnh trên GitHub Pages, toàn bộ dữ liệu học tập được thiết kế theo mô hình
+          <strong>Offline-first</strong>: lưu tức thì trên trình duyệt hiện tại rồi tự động đồng bộ hai chiều lên
+          <strong>Supabase PostgreSQL</strong> khi có mạng và đã đăng nhập.
+        </p>
+
+        <div class="arch-flow">
+          <div class="arch-node">
+            <div class="arch-title">1. Thiết bị A (PC / VS Code)</div>
+            <div class="arch-desc">Làm quiz, tick bài tập, ghi chú code → Lưu ngay vào <code>localStorage</code> kèm timestamp <code>updated_at</code>.</div>
+          </div>
+          <div class="arch-arrow">⇄</div>
+          <div class="arch-node highlight">
+            <div class="arch-title">2. Sync Engine (Last-Write-Wins)</div>
+            <div class="arch-desc">Tự động gom thay đổi sau 1.2s, đối chiếu <code>updated_at</code> từng <code>lesson_id</code> để không ghi đè mất dữ liệu mới hơn.</div>
+          </div>
+          <div class="arch-arrow">⇄</div>
+          <div class="arch-node">
+            <div class="arch-title">3. Supabase Auth + Postgres (RLS)</div>
+            <div class="arch-desc">Bảo mật bằng Row Level Security: chỉ user sở hữu <code>auth.uid()</code> mới đọc/ghi được tiến độ của chính mình.</div>
+          </div>
+          <div class="arch-arrow">⇄</div>
+          <div class="arch-node">
+            <div class="arch-title">4. Thiết bị B (Điện thoại / Máy khác)</div>
+            <div class="arch-desc">Mở link GitHub Pages, đăng nhập cùng tài khoản → Kéo ngay điểm số, quiz và bài làm mới nhất.</div>
+          </div>
+        </div>
+
+        <div class="backup-panel">
+          <h3>Sao lưu & Khôi phục Thủ công (JSON Backup)</h3>
+          <p class="muted">Bạn luôn có thể xuất toàn bộ tiến độ, điểm số và bài làm ra file JSON hoặc dán để khôi phục bất kỳ lúc nào.</p>
+          <div class="backup-actions">
+            <button class="btn btn-primary" id="btn-export-json">Tải file sao lưu (.json)</button>
+            <label class="btn btn-secondary file-label">
+              Nhập từ file (.json)
+              <input type="file" id="input-import-json" accept=".json,application/json" hidden />
+            </label>
+          </div>
+          <details class="json-inspector">
+            <summary>Xem dữ liệu tiến độ hiện tại (JSON)</summary>
+            <pre id="json-preview"></pre>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: TÀI KHOẢN & ĐỒNG BỘ SUPABASE -->
+  <div class="modal-backdrop hidden" id="sync-modal" role="dialog" aria-modal="true" aria-labelledby="sync-modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="sync-modal-title">Tài khoản & Đồng bộ Supabase</h3>
+        <button class="btn-close" id="btn-close-sync" aria-label="Đóng">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div id="sync-alert" class="alert hidden"></div>
+
+        <!-- Trạng thái user -->
+        <div id="auth-signed-in" class="hidden">
+          <div class="user-card">
+            <div>
+              <div class="user-email" id="user-email-display"></div>
+              <div class="muted small" id="user-last-sync">Chưa đồng bộ</div>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="btn-sign-out">Đăng xuất</button>
+          </div>
+
+          <div class="form-group">
+            <label for="input-display-name">Tên hiển thị</label>
+            <input type="text" id="input-display-name" placeholder="Tên của bạn" />
+          </div>
+
+          <div class="modal-actions-row">
+            <button class="btn btn-primary" id="btn-modal-sync-now">Đồng bộ ngay</button>
+            <button class="btn btn-secondary" id="btn-save-profile">Lưu hồ sơ</button>
+          </div>
+        </div>
+
+        <!-- Form đăng nhập -->
+        <div id="auth-signed-out">
+          <p class="muted small">
+            Đăng nhập cùng một tài khoản trên PC và điện thoại để đồng bộ tiến độ, điểm số và bài đã làm.
+          </p>
+
+          <button class="btn btn-google btn-full" id="btn-google-login">
+            <span>G</span> Đăng nhập nhanh bằng Google
+          </button>
+
+          <div class="divider"><span>hoặc dùng Email & Mật khẩu</span></div>
+
+          <div class="form-group">
+            <label for="input-auth-email">Email</label>
+            <input type="email" id="input-auth-email" placeholder="ban@example.com" />
+          </div>
+          <div class="form-group">
+            <label for="input-auth-password">Mật khẩu (tối thiểu 6 ký tự)</label>
+            <input type="password" id="input-auth-password" placeholder="••••••" />
+          </div>
+
+          <div class="modal-actions-row">
+            <button class="btn btn-primary" id="btn-email-login">Đăng nhập</button>
+            <button class="btn btn-secondary" id="btn-email-signup">Đăng ký mới</button>
+          </div>
+        </div>
+
+        <hr class="sep" />
+
+        <!-- Cấu hình Supabase URL & Key -->
+        <details id="supabase-config-details">
+          <summary>Cấu hình kết nối Supabase (<span id="config-source-label">Chưa cấu hình</span>)</summary>
+          <p class="muted small">
+            Khi deploy lên GitHub Pages, nên điền sẵn vào file <code>js/config.js</code> để mọi thiết bị tự nhận.
+            Bạn cũng có thể nhập tạm tại đây để thử ngay trên máy:
+          </p>
+          <div class="form-group">
+            <label for="input-sb-url">Supabase Project URL</label>
+            <input type="url" id="input-sb-url" placeholder="https://xxxxx.supabase.co" />
+          </div>
+          <div class="form-group">
+            <label for="input-sb-key">Supabase Anon Public Key</label>
+            <input type="text" id="input-sb-key" placeholder="eyJhbGciOi..." />
+          </div>
+          <button class="btn btn-secondary btn-sm" id="btn-save-sb-config">Lưu cấu hình Supabase</button>
+        </details>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

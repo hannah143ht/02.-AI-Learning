@@ -1,0 +1,16 @@
+# Python & môi trường ảo cho các bài thực hành
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Bí mật & cấu hình cục bộ (KHÔNG bao giờ push lên GitHub)
+.env
+.env.*
+*.log
+
+# IDE / OS
+.vscode/
+.DS_Store
+Thumbs.db
